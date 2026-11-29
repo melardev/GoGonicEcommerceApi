@@ -181,6 +181,13 @@ func CreateProduct(c *gin.Context) {
 }
 
 func ProductDelete(c *gin.Context) {
+	// Only admin users can delete products
+	user := c.Keys["currentUser"].(models.User)
+	if user.IsNotAdmin() {
+		c.JSON(http.StatusForbidden, dtos.CreateErrorDtoWithMessage("Permission denied, you must be admin"))
+		return
+	}
+
 	slug := c.Param("slug")
 	err := services.DeleteProduct(&models.Product{Slug: slug})
 	if err != nil {
